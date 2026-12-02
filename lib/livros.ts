@@ -1,5 +1,5 @@
 export type Livro = {
-  id: number
+  id: string
   genero: string
   pagina: number
 }
@@ -18,9 +18,3 @@ export const GENEROS = [
   "Autoajuda",
   "Técnico",
 ] as const
-
-export const LIVROS_INICIAIS: Livro[] = [
-  { id: 1, genero: "Romance", pagina: 320 },
-  { id: 2, genero: "Ficção científica", pagina: 412 },
-  { id: 3, genero: "Biografia", pagina: 256 },
-]

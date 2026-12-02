@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -16,7 +17,7 @@ import { GENEROS, type LivroInput } from "@/lib/livros"
 type LivroFormProps = {
   valoresIniciais?: LivroInput
   rotuloEnviar: string
-  onSubmit: (dados: LivroInput) => void
+  onSubmit: (dados: LivroInput) => Promise<boolean>
   onCancelar?: () => void
 }
 
@@ -36,9 +37,11 @@ export function LivroForm({
     valoresIniciais ? String(valoresIniciais.pagina) : "",
   )
   const [erros, setErros] = useState<{ genero?: string; pagina?: string }>({})
+  const [enviando, setEnviando] = useState(false)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (enviando) return
     const paginas = Number(pagina)
     const novosErros: typeof erros = {}
 
@@ -50,9 +53,11 @@ export function LivroForm({
     setErros(novosErros)
     if (Object.keys(novosErros).length > 0 || !genero) return
 
-    onSubmit({ genero, pagina: paginas })
+    setEnviando(true)
+    const sucesso = await onSubmit({ genero, pagina: paginas })
+    setEnviando(false)
 
-    if (!valoresIniciais) {
+    if (sucesso && !valoresIniciais) {
       setGenero(null)
       setPagina("")
     }
@@ -116,11 +121,21 @@ export function LivroForm({
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancelar && (
-          <Button type="button" variant="outline" onClick={onCancelar}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancelar}
+            disabled={enviando}
+          >
             Cancelar
           </Button>
         )}
-        <Button type="submit">{rotuloEnviar}</Button>
+        <Button type="submit" disabled={enviando} aria-busy={enviando}>
+          {enviando && (
+            <Loader2 className="animate-spin" aria-hidden="true" />
+          )}
+          {enviando ? "Salvando..." : rotuloEnviar}
+        </Button>
       </div>
     </form>
   )

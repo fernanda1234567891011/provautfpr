@@ -1,4 +1,11 @@
-import { BookOpen, Pencil, Trash2 } from "lucide-react"
+import {
+  AlertCircle,
+  BookOpen,
+  Loader2,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,11 +20,52 @@ import type { Livro } from "@/lib/livros"
 
 type LivrosTableProps = {
   livros: Livro[]
+  carregando: boolean
+  atualizando: boolean
+  erro?: string
+  onTentarNovamente: () => void
   onEditar: (livro: Livro) => void
   onExcluir: (livro: Livro) => void
 }
 
-export function LivrosTable({ livros, onEditar, onExcluir }: LivrosTableProps) {
+export function LivrosTable({
+  livros,
+  carregando,
+  atualizando,
+  erro,
+  onTentarNovamente,
+  onEditar,
+  onExcluir,
+}: LivrosTableProps) {
+  if (carregando) {
+    return (
+      <div
+        className="flex items-center justify-center gap-2 rounded-lg border px-6 py-12 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        Carregando livros...
+      </div>
+    )
+  }
+
+  if (erro && livros.length === 0) {
+    return (
+      <div
+        className="flex flex-col items-center justify-center gap-3 rounded-lg border border-destructive/40 px-6 py-12 text-center"
+        role="alert"
+      >
+        <AlertCircle className="size-8 text-destructive" aria-hidden="true" />
+        <p className="font-medium">Erro ao carregar os livros</p>
+        <p className="text-sm text-muted-foreground">{erro}</p>
+        <Button variant="outline" size="sm" onClick={onTentarNovamente}>
+          <RefreshCw aria-hidden="true" />
+          Tentar novamente
+        </Button>
+      </div>
+    )
+  }
+
   if (livros.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-12 text-center">
@@ -31,7 +79,11 @@ export function LivrosTable({ livros, onEditar, onExcluir }: LivrosTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div
+      className="overflow-x-auto rounded-lg border transition-opacity data-[atualizando=true]:opacity-60"
+      data-atualizando={atualizando}
+      aria-busy={atualizando}
+    >
       <Table>
         <TableHeader>
           <TableRow>

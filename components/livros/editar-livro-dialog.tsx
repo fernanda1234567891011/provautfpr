@@ -13,7 +13,7 @@ import { LivroForm } from "./livro-form"
 type EditarLivroDialogProps = {
   livro: Livro | null
   onFechar: () => void
-  onSalvar: (id: number, dados: LivroInput) => void
+  onSalvar: (id: string, dados: LivroInput) => Promise<boolean>
 }
 
 export function EditarLivroDialog({
